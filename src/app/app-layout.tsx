@@ -1,5 +1,5 @@
 import { LogOutIcon, UserIcon } from "lucide-react"
-import { Link, Outlet, useLocation, useNavigate } from "react-router"
+import { Link, Outlet, useLocation, useMatches, useNavigate } from "react-router"
 
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { Breadcrumbs, type Crumb } from "@/components/layout/breadcrumbs"
@@ -7,6 +7,7 @@ import { NotificationButton, TopBar, UserMenu } from "@/components/layout/top-ba
 import { SearchInput } from "@/components/forms/search-input"
 import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
 import { navItems } from "@/app/nav-items"
+import type { RouteHandle } from "@/app/route-handle"
 import { useAuth } from "@/features/auth/auth-context"
 
 /** Main application frame. The dev playground deliberately does not use this. */
@@ -19,11 +20,11 @@ export function AppLayout() {
   const name = user?.name ?? "Guest"
   const role = user?.role ?? "Not signed in"
 
-  const current = navItems.find((item) => pathname.startsWith(item.to))
-  const crumbs: Crumb[] =
-    current?.to === "/dashboard"
-      ? [{ label: "Dashboard" }]
-      : [{ label: "Home", to: "/dashboard" }, ...(current ? [{ label: current.label }] : [])]
+  // Breadcrumbs come from each matched route's `handle.crumbs`
+  const routeCrumbs = useMatches().flatMap((m) => (m.handle as RouteHandle | undefined)?.crumbs?.(m.params) ?? [])
+  const crumbs: Crumb[] = (pathname === "/dashboard" ? routeCrumbs : [{ label: "Home", to: "/dashboard" }, ...routeCrumbs]).map(
+    (crumb, i, all) => (i === all.length - 1 ? { label: crumb.label } : crumb)
+  )
 
   const handleSignOut = () => {
     signOut()

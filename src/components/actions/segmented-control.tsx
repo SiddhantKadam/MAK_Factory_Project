@@ -1,7 +1,12 @@
 import * as React from "react"
 import { cn } from "cn"
 
-type SegmentedOption<T extends string> = { value: T; label: React.ReactNode }
+type SegmentedOption<T extends string> = {
+  value: T
+  label: React.ReactNode
+  /** Shown but not selectable — e.g. a category that isn't built yet */
+  disabled?: boolean
+}
 
 type SegmentedControlProps<T extends string> = {
   options: SegmentedOption<T>[]
@@ -47,9 +52,10 @@ function SegmentedControl<T extends string>({
             type="button"
             role="radio"
             aria-checked={active}
+            disabled={option.disabled}
             onClick={() => onValueChange(option.value)}
             className={cn(
-              "h-8 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/25",
+              "inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:text-subtle-foreground disabled:hover:bg-transparent",
               active ? "bg-primary font-semibold text-primary-foreground" : "text-foreground hover:bg-muted"
             )}
           >
